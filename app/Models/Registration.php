@@ -178,15 +178,27 @@ class Registration extends Model
         && in_array($this->status, [
             self::STATUS_APPROVED,
             self::STATUS_COMPLETED,
-        ])
-        && $this->testCard !== null;
+        ]);
     }
 
-    public function canGiveTestimonial(): bool
+    public function isTestCompleted():bool 
     {
-        return $this->status === self::STATUS_COMPLETED
-            && $this->test_completed
-            && !$this->testimonial;
+        if ($this->test_completed) return true;
+        if ($this->testSchedule) {
+            return now()->greaterThanOrEqualTo(
+                \Carbon\Carbon::parse($this->testSchedule->test_date)
+                    ->addDay()
+                    ->startOfDay()
+            );
+        }
+        return false;
+    }
+
+    public function canGiveTestimonial():bool 
+    {
+        if ($this->testimonial) return false;
+        if (!$this->payment_confirmed) return false;
+        return $this->isTestCompleted();
     }
 
     public function canDownloadCertificate(): bool
@@ -309,6 +321,27 @@ class Registration extends Model
             self::STATUS_COMPLETED         => 'success',
             self::STATUS_REJECTED          => 'danger',
             self::STATUS_CANCELLED         => 'danger',
+        ];
+    }
+
+    public static function idTypes () 
+    {
+        return [
+            'KTP' => 'KTP',
+            'SIM' => 'SIM',
+            'Passport' => 'Passport',
+        ];
+    }
+
+    public static function studyLevels ()
+    {
+        return [
+            'High School' => 'High School',
+            'Diploma' => 'Diploma',
+            'Bachelor' => 'Bachelor',
+            'Master' => 'Master',
+            'Doctoral' => 'Doctoral',
+            'Other' => 'Other'
         ];
     }
 }

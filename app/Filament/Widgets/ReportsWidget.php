@@ -40,7 +40,6 @@ class ReportsWidget extends Widget
                 'label' => 'Documents to Verify',
                 'value' => \App\Models\ParticipantDocument::where('all_verified', false)
                     ->whereNotNull('photo')
-                    ->whereNotNull('id_card')
                     ->count(),
                 'icon' => 'heroicon-o-document-text',
                 'color' => 'info',

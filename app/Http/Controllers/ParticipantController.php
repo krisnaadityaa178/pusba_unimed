@@ -28,6 +28,12 @@ class ParticipantController extends Controller
 
     public function dashboard()
     {
+        $user = auth()->user();
+
+        if ($user->hasRole(['admin', 'super_admin', 'staff'])) {
+            return redirect('/admin');
+        }
+
         $user = $this->currentUser();
         $registration = $user->registrations()
             ->whereNotIn('status', [ 
@@ -331,41 +337,64 @@ class ParticipantController extends Controller
 
     public function testimonial()
     {
-        $registration = $this->currentUser()->registrations()
-            ->where('status', Registration::STATUS_COMPLETED)
-            ->where('test_completed', true)
-            ->latest()->first();
+        $user = auth()->user();
 
-        if (!$registration) {
-            return redirect()->route('participant.dashboard')->with('error', 'Tidak ada tes yang telah selesai.');
+        $registration = $user->registrations()
+            ->whereIn('status', [
+                Registration::STATUS_APPROVED,
+                Registration::STATUS_COMPLETED,
+            ])
+            ->with(['service', 'testSchedule', 'testimonial'])
+            ->latest()
+            ->first();
+
+        if ($registration && $registration->isTestCompleted() && !$registration->test_completed) {
+            $registration->update([
+                'test_completed'    => true,
+                'test_completed_at' => \Carbon\Carbon::parse($registration->testSchedule->test_date)->endOfDay(),
+                'status'            => Registration::STATUS_COMPLETED,
+            ]);
+            $registration->refresh();
         }
 
-        $testimonial = $registration->testimonial;
+        $testimonial = $registration?->testimonial;
+
         return view('participant.testimonial', compact('registration', 'testimonial'));
     }
 
     public function storeTestimonial(Request $request)
     {
-        $registration = $this->currentUser()->registrations()
-            ->where('status', Registration::STATUS_COMPLETED)
-            ->where('test_completed', true)
-            ->latest()->first();
+        $registration = auth()->user()->registrations()
+            ->whereIn('status', [
+                Registration::STATUS_APPROVED,
+                Registration::STATUS_COMPLETED,
+            ])
+            ->latest()
+            ->first();
 
-        if (!$registration) return back()->with('error', 'Tidak ada tes yang telah selesai.');
+        if (!$registration || !$registration->canGiveTestimonial()) {
+            return back()->with('error', 'Testimoni belum tersedia.');
+        }
+
+        if ($registration->testimonial) {
+            return back()->with('error', 'Anda sudah mengisi testimoni.');
+        }
 
         $request->validate([
             'rating'      => 'required|integer|min:1|max:5',
-            'testimonial' => 'required|string|min:50',
+            'testimonial' => 'required|string|min:50|max:1000',
             'photo'       => 'nullable|image|max:2048',
         ]);
 
         $data = [
             'registration_id' => $registration->id,
-            'user_id'         => Auth::id(),
+            'user_id'         => auth()->id(),
             'name'            => $registration->full_name,
             'service_taken'   => $registration->service->name,
             'rating'          => $request->rating,
             'testimonial'     => $request->testimonial,
+            'is_approved'     => false,
+            'is_featured'     => false,
         ];
 
         if ($request->hasFile('photo')) {
@@ -379,38 +408,71 @@ class ParticipantController extends Controller
 
     public function profile()
     {
-        $user = $this->currentUser();
-        return view('participant.profile', compact('user'));
+        $user         = auth()->user();
+        $registration = $user->registrations()
+        ->with('service')
+        ->latest()
+        ->first();
+
+    return view('participant.profile', compact('user', 'registration'));
     }
 
     public function updateProfile(Request $request)
     {
-        $user = $this->currentUser();
+        $user = auth()->user();
         $request->validate([
-            'name'                 => 'required|string|max:255',
-            'phone'                => 'nullable|string|max:255',
-            'avatar'               => 'nullable|image|max:2048',
-            'current_password'     => 'nullable|required_with:password',
-            'password'             => 'nullable|min:8|confirmed',
+            'name'   => 'required|string|max:255',
+            'email'  => 'required|email|unique:users,email,' . $user->id,
+            'phone'  => 'nullable|string|max:20',
+            'avatar' => 'nullable|image|max:2048',
+        ], [
+            'email.unique' => 'Email sudah digunakan oleh akun lain.',
         ]);
 
-        $user->name  = $request->name;
-        $user->phone = $request->phone ?? $user->phone;
+        $data = [
+            'name'  => $request->name,
+            'email' => $request->email,
+            'phone' => $request->phone,
+        ];
 
+        // Upload avatar
         if ($request->hasFile('avatar')) {
-            if ($user->avatar) Storage::disk('public')->delete($user->avatar);
-            $user->avatar = $request->file('avatar')->store('avatars', 'public');
-        }
-
-        if ($request->filled('password')) {
-            if (!Hash::check($request->current_password, $user->password)) {
-                return back()->withErrors(['current_password' => 'Password saat ini salah.']);
+            if ($user->avatar && \Storage::disk('public')->exists($user->avatar)) {
+                \Storage::disk('public')->delete($user->avatar);
             }
-            $user->password = Hash::make($request->password);
+            $data['avatar'] = $request->file('avatar')->store('avatars', 'public');
         }
 
-        $user->save();
+        $user->update($data);
+
         return back()->with('success', 'Profil berhasil diperbarui!');
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $request->validate([
+            'current_password' => 'required',
+            'password'         => 'required|min:8|confirmed',
+        ], [
+            'current_password.required' => 'Password saat ini wajib diisi.',
+            'password.min'              => 'Password baru minimal 8 karakter.',
+            'password.confirmed'        => 'Konfirmasi password tidak cocok.',
+        ]);
+
+        $user = auth()->user();
+
+        // Cek password lama
+        if (!\Hash::check($request->current_password, $user->password)) {
+            return back()
+                ->withErrors(['current_password' => 'Password saat ini tidak sesuai.'])
+                ->with('tab', 'password');
+        }
+
+        $user->update([
+            'password' => \Hash::make($request->password),
+        ]);
+
+        return back()->with('success', 'Password berhasil diperbarui!')->with('tab', 'password');
     }
 
     public function previewTestCard()

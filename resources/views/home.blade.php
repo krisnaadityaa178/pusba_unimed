@@ -4,7 +4,7 @@
     {{-- Hero Section --}}
     <section class="relative h-[600px] bg-gradient-to-r from-dark-900 via-dark-800 to-dark-900 overflow-hidden">
         {{-- Background Image with Overlay --}}
-        <div class="absolute inset-0 opacity-45">
+        <div class="absolute inset-0 opacity-40">
             <img src="{{ asset('images/background-hero2.jpg') }}" alt="Hero Background" class="w-full h-full object-cover">
         </div>
         
@@ -296,54 +296,122 @@
 
     {{-- Testimonials --}}
     @if($testimonials->count() > 0)
-        <section class="py-20 bg-white">
-            <div class="container-custom">
-                <div class="text-center mb-12">
-                    <h2 class="section-title">
-                        What Our <span class="text-primary-600">Clients Say</span>
-                    </h2>
-                    <p class="section-subtitle">
-                        Real feedback from our satisfied clients
-                    </p>
-                </div>
+    <section class="py-16 bg-gradient-to-br from-slate-900 to-slate-800">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-white mb-3">
+                    Kata Mereka
+                    <span class="text-cyan-400">Tentang Kami</span>
+                </h2>
+                <p class="text-gray-400">Pengalaman peserta yang telah mengikuti tes di Pusat Bahasa UNIMED</p>
+            </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    @foreach($testimonials as $testimonial)
-                        <div class="bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 border border-gray-100">
-                            {{-- Rating Stars --}}
-                            <div class="flex items-center mb-4">
-                                @for($i = 1; $i <= 5; $i++)
-                                    <svg class="w-5 h-5 {{ $i <= $testimonial->rating ? 'text-yellow-400' : 'text-gray-300' }}" fill="currentColor" viewBox="0 0 20 20">
-                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+            {{-- Slider --}}
+            <div class="relative max-w-4xl mx-auto"
+                x-data="{
+                    active: 0,
+                    total: {{ $testimonials->count() }},
+                    autoPlay: true,
+                    interval: null,
+                    init() {
+                        this.startAutoPlay();
+                    },
+                    startAutoPlay() {
+                        this.interval = setInterval(() => {
+                            if (this.autoPlay) this.next();
+                        }, 5000);
+                    },
+                    next() { this.active = (this.active + 1) % this.total; },
+                    prev() { this.active = (this.active - 1 + this.total) % this.total; }
+                }">
+
+                {{-- Slides --}}
+                <div class="overflow-hidden rounded-2xl">
+                    @foreach($testimonials as $index => $testimonial)
+                        <div x-show="active === {{ $index }}"
+                            x-transition:enter="transition ease-out duration-500"
+                            x-transition:enter-start="opacity-0 translate-x-8"
+                            x-transition:enter-end="opacity-100 translate-x-0"
+                            x-transition:leave="transition ease-in duration-300"
+                            x-transition:leave-start="opacity-100 translate-x-0"
+                            x-transition:leave-end="opacity-0 -translate-x-8"
+                            class="bg-white rounded-2xl p-8 md:p-10"
+                            style="display:none;">
+
+                            <div class="flex flex-col md:flex-row items-center md:items-start gap-6">
+                                {{-- Foto --}}
+                                <div class="flex-shrink-0">
+                                    @if($testimonial->photo)
+                                        <img src="{{ asset('storage/' . $testimonial->photo) }}"
+                                            alt="{{ $testimonial->name }}"
+                                            class="w-20 h-20 rounded-full object-cover border-4 border-cyan-400">
+                                    @else
+                                        <div class="w-20 h-20 rounded-full bg-cyan-100 flex items-center justify-center border-4 border-cyan-400">
+                                            <span class="text-2xl font-bold text-cyan-600">
+                                                {{ strtoupper(substr($testimonial->name, 0, 1)) }}
+                                            </span>
+                                        </div>
+                                    @endif
+                                </div>
+
+                                {{-- Konten --}}
+                                <div class="flex-1 text-center md:text-left">
+                                    {{-- Quote icon --}}
+                                    <svg class="w-8 h-8 text-cyan-400 mb-3 mx-auto md:mx-0" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/>
                                     </svg>
-                                @endfor
-                            </div>
 
-                            {{-- Testimonial Text --}}
-                            <p class="text-gray-700 mb-6 italic">
-                                "{{ $testimonial->testimonial }}"
-                            </p>
-
-                            {{-- Author Info --}}
-                            <div class="flex items-center">
-                                @if($testimonial->photo)
-                                    <img src="{{ asset('storage/' . $testimonial->photo) }}" alt="{{ $testimonial->name }}" class="w-12 h-12 rounded-full object-cover mr-4">
-                                @else
-                                    <div class="w-12 h-12 rounded-full bg-primary-100 flex items-center justify-center mr-4">
-                                        <span class="text-primary-600 font-bold text-lg">{{ substr($testimonial->name, 0, 1) }}</span>
+                                    {{-- Rating --}}
+                                    <div class="flex justify-center md:justify-start mb-3">
+                                        @for($i = 1; $i <= 5; $i++)
+                                            <span class="text-xl {{ $i <= $testimonial->rating ? 'text-yellow-400' : 'text-gray-300' }}">★</span>
+                                        @endfor
                                     </div>
-                                @endif
-                                
-                                <div>
-                                    <h4 class="font-semibold text-gray-900">{{ $testimonial->name }}</h4>
-                                    <p class="text-sm text-gray-500">{{ $testimonial->service_taken }}</p>
+
+                                    {{-- Teks --}}
+                                    <p class="text-gray-700 text-base md:text-lg italic leading-relaxed mb-4">
+                                        "{{ $testimonial->testimonial }}"
+                                    </p>
+
+                                    {{-- Nama & Layanan --}}
+                                    <div>
+                                        <p class="font-bold text-gray-900">{{ $testimonial->name }}</p>
+                                        <p class="text-sm text-cyan-600 font-medium">{{ $testimonial->service_taken }}</p>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     @endforeach
                 </div>
+
+                {{-- Prev / Next Buttons --}}
+                @if($testimonials->count() > 1)
+                    <button @click="prev(); autoPlay = false"
+                        class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-5 w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center hover:bg-gray-50 transition">
+                        <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                    </button>
+                    <button @click="next(); autoPlay = false"
+                        class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-5 w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center hover:bg-gray-50 transition">
+                        <svg class="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+
+                    {{-- Dots --}}
+                    <div class="flex justify-center gap-2 mt-6">
+                        @foreach($testimonials as $index => $t)
+                            <button @click="active = {{ $index }}; autoPlay = false"
+                                class="w-2.5 h-2.5 rounded-full transition-all duration-300"
+                                :class="active === {{ $index }} ? 'bg-cyan-400 w-6' : 'bg-gray-500 hover:bg-gray-400'">
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
             </div>
-        </section>
+        </div>
+    </section>
     @endif
 
     {{-- CTA Section --}}

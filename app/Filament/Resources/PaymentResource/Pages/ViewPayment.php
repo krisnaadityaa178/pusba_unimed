@@ -18,14 +18,14 @@ class ViewPayment extends ViewRecord
     {
         return [
             Actions\EditAction::make(),
-            
+
             Actions\Action::make('verify')
                 ->label('Verify Payment')
                 ->icon('heroicon-o-check-circle')
                 ->color('success')
                 ->requiresConfirmation()
                 ->modalHeading('Verifikasi Pembayaran')
-                ->modalDescription('Setelah diverifikasi, Kartu peserta akan otomatis di generate dan bisa dicetak oleh peserta.')
+                ->modalDescription('Setelah diverifikasi, kartu peserta akan otomatis digenerate.')
                 ->visible(fn ($record) => $record->status === \App\Models\Payment::STATUS_SUBMITTED)
                 ->form([
                     \Filament\Forms\Components\Textarea::make('verification_notes')
@@ -33,25 +33,30 @@ class ViewPayment extends ViewRecord
                         ->rows(3),
                 ])
                 ->action(function ($record, array $data) {
+                    // 1. Verify payment
                     $record->verify(auth()->id(), $data['verification_notes'] ?? null);
+
+                    // 2. Update registration - INI KUNCINYA
                     $registration = $record->registration;
                     $registration->update([
-                        'status'                => \App\Models\Registration::STATUS_APPROVED,
-                        'payment_confirmed'     => true,
-                        'approved_at'           => now(),
-                        'approved_by'           => auth()->id(),
+                        'status'            => \App\Models\Registration::STATUS_APPROVED,
+                        'payment_confirmed' => true,
+                        'approved_at'       => now(),
+                        'approved_by'       => auth()->id(),
                     ]);
 
+                    // 3. Buat test card
                     $testCard = $registration->testCard;
                     if (!$testCard) {
                         $testCard = $registration->testCard()->create([
-                            'card_number'   => 'TC_' . $registration->registration_number,
-                            'generated_at'  => now(),
-                            'generated_by'  => auth()->id(),
-                            'is_active'     => true,
+                            'card_number'  => 'TC-' . $registration->registration_number, // ← PAKAI - bukan _
+                            'generated_at' => now(),
+                            'generated_by' => auth()->id(),
+                            'is_active'    => true,
                         ]);
                     }
-                    
+
+                    // 4. Generate QR Code
                     try {
                         $qrContent = json_encode([
                             'card'         => $testCard->card_number,
@@ -60,31 +65,37 @@ class ViewPayment extends ViewRecord
                             'service'      => $registration->service->name,
                             'test_date'    => $registration->testSchedule?->test_date?->format('Y-m-d'),
                         ]);
-            
+
                         $qrDirectory = storage_path('app/public/qrcodes');
                         if (!file_exists($qrDirectory)) {
                             mkdir($qrDirectory, 0755, true);
                         }
-            
-                        $qrFilename = 'qr-' . $testCard->card_number . '.png';
+
+                        $qrFilename = 'qr-' . str_replace(['/', '\\', '_'], '-', $testCard->card_number) . '.png';
                         $qrPath     = $qrDirectory . '/' . $qrFilename;
-            
-                        \SimpleSoftwareIO\QrCode\Facades\QrCode::format('png')
-                            ->size(200)
-                            ->generate($qrContent, $qrPath);
-            
-                        $testCard->update(['qr_code' => 'qrcodes/' . $qrFilename]);
+
+                        // Coba SimpleSoftwareIO
+                        if (class_exists(\SimpleSoftwareIO\QrCode\Facades\QrCode::class)) {
+                            \SimpleSoftwareIO\QrCode\Facades\QrCode::format('png')
+                                ->size(200)
+                                ->generate($qrContent, $qrPath);
+                            $testCard->update(['qr_code' => 'qrcodes/' . $qrFilename]);
+                        } else {
+                            // Fallback: Google Chart API
+                            $qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' . urlencode($qrContent);
+                            $testCard->update(['qr_code' => $qrUrl]);
+                        }
                     } catch (\Exception $e) {
-                        // QR gagal generate, tidak masalah
+                        \Illuminate\Support\Facades\Log::warning('QR generate failed: ' . $e->getMessage());
                     }
-            
+
                     \Filament\Notifications\Notification::make()
                         ->title('Pembayaran Terverifikasi!')
-                        ->body('Kartu peserta otomatis digenerate. Peserta sudah bisa mencetak kartu ujian.')
+                        ->body('Kartu peserta digenerate. Peserta sudah bisa mencetak kartu ujian.')
                         ->success()
                         ->send();
                 }),
-            
+
             Actions\Action::make('reject')
                 ->label('Reject Payment')
                 ->icon('heroicon-o-x-circle')
@@ -99,9 +110,13 @@ class ViewPayment extends ViewRecord
                 ])
                 ->action(function ($record, array $data) {
                     $record->reject($data['rejection_reason'], auth()->id());
-                    $this->notify('success', 'Payment rejected.');
+
+                    \Filament\Notifications\Notification::make()
+                        ->title('Pembayaran Ditolak')
+                        ->warning()
+                        ->send();
                 }),
-                
+
             Actions\Action::make('print_receipt')
                 ->label('Print Receipt')
                 ->icon('heroicon-o-printer')
@@ -137,30 +152,21 @@ class ViewPayment extends ViewRecord
                         TextEntry::make('status')
                             ->badge()
                             ->color(fn (string $state): string => match ($state) {
-                                'pending' => 'warning',
+                                'pending'   => 'warning',
                                 'submitted' => 'info',
-                                'verified' => 'success',
-                                'rejected' => 'danger',
-                                default => 'gray',
+                                'verified'  => 'success',
+                                'rejected'  => 'danger',
+                                default     => 'gray',
                             }),
                     ])
                     ->columns(2),
 
                 Section::make('Bank Details')
                     ->schema([
-                        TextEntry::make('bank_name')
-                            ->label('Bank Name')
-                            ->default('-'),
-                        TextEntry::make('account_name')
-                            ->label('Account Name')
-                            ->default('-'),
-                        TextEntry::make('account_number')
-                            ->label('Account Number')
-                            ->default('-'),
-                        TextEntry::make('payment_date')
-                            ->label('Payment Date')
-                            ->date('d F Y')
-                            ->default('-'),
+                        TextEntry::make('bank_name')->label('Bank Name')->default('-'),
+                        TextEntry::make('account_name')->label('Account Name')->default('-'),
+                        TextEntry::make('account_number')->label('Account Number')->default('-'),
+                        TextEntry::make('payment_date')->label('Payment Date')->date('d F Y')->default('-'),
                     ])
                     ->columns(2),
 
@@ -168,34 +174,17 @@ class ViewPayment extends ViewRecord
                     ->schema([
                         ImageEntry::make('proof_image')
                             ->label('Payment Proof Image')
-                            ->visible(fn ($record) => $record->proof_image !== null)
                             ->columnSpanFull(),
                     ])
-                    ->visible(fn ($record) => $record->proof_image !== null),
+                    ->visible(fn ($record) => !empty($record->proof_image)),
 
                 Section::make('Verification Details')
                     ->schema([
-                        TextEntry::make('receipt_number')
-                            ->label('Receipt Number')
-                            ->copyable()
-                            ->visible(fn ($record) => $record->receipt_number !== null),
-                        TextEntry::make('verified_at')
-                            ->label('Verified At')
-                            ->dateTime('d F Y H:i')
-                            ->visible(fn ($record) => $record->verified_at !== null),
-                        TextEntry::make('verifier.name')
-                            ->label('Verified By')
-                            ->visible(fn ($record) => $record->verified_by !== null),
-                        TextEntry::make('verification_notes')
-                            ->label('Verification Notes')
-                            ->default('No notes')
-                            ->columnSpanFull()
-                            ->visible(fn ($record) => $record->verification_notes !== null),
-                        TextEntry::make('rejection_reason')
-                            ->label('Rejection Reason')
-                            ->color('danger')
-                            ->columnSpanFull()
-                            ->visible(fn ($record) => $record->rejection_reason !== null),
+                        TextEntry::make('receipt_number')->label('Receipt Number')->copyable(),
+                        TextEntry::make('verified_at')->label('Verified At')->dateTime('d F Y H:i'),
+                        TextEntry::make('verifier.name')->label('Verified By'),
+                        TextEntry::make('verification_notes')->label('Notes')->default('-')->columnSpanFull(),
+                        TextEntry::make('rejection_reason')->label('Rejection Reason')->color('danger')->columnSpanFull(),
                     ])
                     ->columns(2)
                     ->visible(fn ($record) => $record->status !== \App\Models\Payment::STATUS_PENDING),

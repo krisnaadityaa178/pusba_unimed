@@ -12,7 +12,7 @@ class DatabaseSeeder extends Seeder
             RolePermissionSeeder::class,
             AdminUserSeeder::class,
             SettingSeeder::class,
-            SampleDataSeeder::class,
+            // SampleDataSeeder::class,
             // Uncomment below for sample data
             // ServiceSeeder::class,
             // TestScheduleSeeder::class,

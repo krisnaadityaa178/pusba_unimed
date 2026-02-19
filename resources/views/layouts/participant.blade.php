@@ -7,6 +7,9 @@
 
     <title>{{ $title ?? 'Dashboard - Pusat Bahasa UNIMED' }}</title>
 
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-unimed.png') }}">
+    <link rel="shortcut icon" href="{{ asset('images/logo-unimed.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo-unimed.png') }}">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
 
@@ -23,18 +26,19 @@
                         <a href="{{ route('home') }}" class="flex items-center">
                             <img src="{{ asset('images/logo-unimed.png') }}" alt="Logo" class="h-10 w-auto">
                             <div class="ml-3">
-                                <h1 class="text-sm font-bold text-primary-600">Pusat Bahasa UNIMED</h1>
+                                <h1 class="text-sm font-bold text-primary-600">PUSAT BAHASA</h1>
+                                <h1 class="text-sm font-bold text-secondary-600">UNIMED</h1>
                             </div>
                         </a>
                     </div>
 
                     <div class="flex items-center space-x-4">
-                        <a href="{{ route('home') }}" class="text-sm text-gray-600 hover:text-primary-600">
+                        <!-- <a href="{{ route('home') }}" class="text-sm text-gray-600 hover:text-primary-600">
                             <svg class="w-5 h-5 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
                             </svg>
                             Back to Website
-                        </a>
+                        </a> -->
 
                         <div class="relative" x-data="{ open: false }">
                             <button @click="open = !open" class="flex items-center space-x-2 text-gray-700 hover:text-primary-600">
@@ -55,6 +59,10 @@
                                     <button type="submit" class="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50">
                                         Logout
                                     </button>
+                                    <a href="{{ route('participant.profile') }}"
+                                        class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition">
+                                        Edit Profil
+                                    </a>
                                 </form>
                             </div>
                         </div>

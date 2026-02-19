@@ -53,6 +53,32 @@ class ViewRegistration extends ViewRecord
                 ->visible(fn ($record) => $record->canPrintCard())
                 ->url(fn ($record) => route('test-card.print', $record->testCard))
                 ->openUrlInNewTab(),
+            
+                Actions\Action::make('mark_test_completed')
+                ->label('Tandai Test Selesai')
+                ->icon('heroicon-o-academic-cap')
+                ->color('success')
+                ->requiresConfirmation()
+                ->modalHeading('Tandai Test Telah Selesai')
+                ->modalDescription('Peserta akan bisa mengisi testimoni mulai besok (H+1 setelah test)')
+                ->visible(fn ($record)=>
+                    $record->status === \App\Models\Registration::STATUS_APPROVED &&
+                    !$record->test_completed &&
+                    $record->isTestDatePassed()
+                )
+                ->action(function ($record) {
+                    $record->update([
+                        'test_completed'    => true,
+                        'test_completed_at' => now(),
+                        'status'            => \App\Models\Registration::STATUS_COMPLETED,
+                    ]);
+    
+                    \Filament\Notifications\Notification::make()
+                        ->title('Test ditandai Selesai!')
+                        ->body('Peserta bisa mengisi testimoni mulai besok.')
+                        ->success()
+                        ->send();
+                }),
         ];
     }
 

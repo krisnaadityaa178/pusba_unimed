@@ -25,10 +25,6 @@ Route::get('/services', [ServiceController::class, 'index'])->name('services.ind
 Route::get('/services/{slug}', [ServiceController::class, 'show'])->name('services.show');
 Route::get('/about', [AboutController::class, 'index'])->name('about');
 
-// Public Registration (Before Login)
-Route::get('/register-test/{service}', [ServiceController::class, 'registerForm'])->name('register-test.form');
-Route::post('/register-test', [ServiceController::class, 'register'])->name('register-test.store');
-
 /*
 |--------------------------------------------------------------------------
 | Authenticated Routes
@@ -47,20 +43,9 @@ Route::middleware('auth')->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth'])->prefix('participant')->name('participant.')->group(function () {
-    // Redirect dashboard to participant dashboard
-    Route::get('/dashboard', function () {
-        // Check if user has admin role
-        $user = Auth::user();
-        if ($user instanceof User && $user->hasRole(['admin', 'super_admin', 'staff'])) {
-            return redirect('/admin');
-        }
-        
-        // Default to participant dashboard
-        return redirect()->route('participant.dashboard');
-    })->middleware(['auth', 'verified'])->name('dashboard');
+    Route::middleware(['auth', 'role:participant'])->name('participant.')->group(function () {
 
-    Route::get('/dashboard', [ParticipantController::class, 'dashboard'])->name('dashboard');
+    Route::get('/dashboard', [ParticipantController::class, 'dashboard'])->middleware(['verified'])->name('dashboard');
     
     // Profile
     Route::get('/profile', [ParticipantController::class, 'profile'])->name('profile');
@@ -86,6 +71,10 @@ Route::middleware(['auth'])->prefix('participant')->name('participant.')->group(
     // Testimonial
     Route::get('/testimonial', [ParticipantController::class, 'testimonial'])->name('testimonial');
     Route::post('/testimonial', [ParticipantController::class, 'storeTestimonial'])->name('testimonial.store');
+
+    Route::get('/profile', [ParticipantController::class, 'profile'])->name('profile');
+    Route::put('/profile', [ParticipantController::class, 'updateProfile'])->name('profile.update');
+    Route::put('/profile/password', [ParticipantController::class, 'updatePassword'])->name('profile.password');
 });
 
 
@@ -107,10 +96,5 @@ Route::get('/test-card/print/{testCard}', function(\App\Models\TestCard $testCar
     ]);
 })->name('test-card.print');
 
-/*
-|--------------------------------------------------------------------------
-| Authentication Routes (Breeze)
-|--------------------------------------------------------------------------
-*/
 
 require __DIR__.'/auth.php';

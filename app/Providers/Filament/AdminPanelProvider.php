@@ -61,8 +61,9 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->brandName('Pusat Bahasa UNIMED')
             ->brandLogo(asset('images/logo-unimed.png'))
-            ->brandLogoHeight('4.5rem')
-            ->favicon(asset('images/favicon.png'))
+            ->brandLogoHeight('3.5rem')
+            ->favicon(file_exists
+            (public_path('images/logo-unimed.png')) ? asset('images/logo-umimed.png') :null)
             ->navigationGroups([
                 'Content Management',
                 'Test Management',
