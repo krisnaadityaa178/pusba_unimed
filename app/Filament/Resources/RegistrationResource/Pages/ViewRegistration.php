@@ -9,6 +9,8 @@ use Filament\Infolists\Infolist;
 use Filament\Infolists\Components\Section;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Infolists\Components\ImageEntry;
+use Filament\Infolists\Components\IconEntry;
+
 
 class ViewRegistration extends ViewRecord
 {
@@ -138,38 +140,41 @@ class ViewRegistration extends ViewRecord
                     ])
                     ->columns(2),
 
-                Section::make('Status Tracking')
+                    Section::make('Status Tracking')
                     ->schema([
                         TextEntry::make('profile_completed')
-                            ->label('Profile Completed')
+                            ->label('Profile')
+                            ->formatStateUsing(fn ($state) => $state ? 'Completed' : 'Incomplete')
                             ->badge()
-                            ->color(fn (bool $state): string => $state ? 'success' : 'gray')
-                            ->formatStateUsing(fn (bool $state): string => $state ? 'Yes' : 'No'),
+                            ->color(fn ($state) => $state ? 'success' : 'gray'),
+                            
                         TextEntry::make('documents_uploaded')
-                            ->label('Documents Uploaded')
+                            ->label('Documents')
+                            ->formatStateUsing(fn ($state) => $state ? 'Uploaded' : 'Not uploaded')
                             ->badge()
-                            ->color(fn (bool $state): string => $state ? 'success' : 'gray')
-                            ->formatStateUsing(fn (bool $state): string => $state ? 'Yes' : 'No'),
-                        TextEntry::make('payment_confirmed')
+                            ->color(fn ($state) => $state ? 'success' : 'gray'),
+                            
+                        TextEntry::make('schedule_selected')
+                            ->label('Schedule')
+                            ->formatStateUsing(fn ($state) => $state ? 'Selected' : 'Not selected')
+                            ->badge()
+                            ->color(fn ($state) => $state ? 'success' : 'gray'),
+                            
+                        IconEntry::make('payment_confirmed')
                             ->label('Payment Confirmed')
-                            ->badge()
-                            ->color(fn (bool $state): string => $state ? 'success' : 'gray')
-                            ->formatStateUsing(fn (bool $state): string => $state ? 'Yes' : 'No'),
+                            ->boolean(), 
+                            
                         TextEntry::make('card_printed')
                             ->label('Card Printed')
+                            ->formatStateUsing(fn ($state) => $state ? 'Printed' : 'Not printed')
                             ->badge()
-                            ->color(fn (bool $state): string => $state ? 'success' : 'gray')
-                            ->formatStateUsing(fn (bool $state): string => $state ? 'Yes' : 'No'),
+                            ->color(fn ($state) => $state ? 'success' : 'gray'),
+                            
                         TextEntry::make('test_completed')
-                            ->label('Test Completed')
+                            ->label('Test')
+                            ->formatStateUsing(fn ($state) => $state ? 'Completed' : 'Not completed')
                             ->badge()
-                            ->color(fn (bool $state): string => $state ? 'success' : 'gray')
-                            ->formatStateUsing(fn (bool $state): string => $state ? 'Yes' : 'No'),
-                        TextEntry::make('certificate_downloaded')
-                            ->label('Certificate Downloaded')
-                            ->badge()
-                            ->color(fn (bool $state): string => $state ? 'success' : 'gray')
-                            ->formatStateUsing(fn (bool $state): string => $state ? 'Yes' : 'No'),
+                            ->color(fn ($state) => $state ? 'success' : 'gray'),
                     ])
                     ->columns(3),
 

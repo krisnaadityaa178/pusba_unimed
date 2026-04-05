@@ -10,6 +10,7 @@ use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\AboutController;
 use App\Http\Controllers\ParticipantController;
+use App\Http\Controllers\Admin\AttendanceController;
 
 /*
 |--------------------------------------------------------------------------
@@ -25,6 +26,10 @@ Route::get('/services', [ServiceController::class, 'index'])->name('services.ind
 Route::get('/services/{slug}', [ServiceController::class, 'show'])->name('services.show');
 Route::get('/about', [AboutController::class, 'index'])->name('about');
 
+
+// Public Registration (Before Login)
+Route::get('/register-test/{service}', [ServiceController::class, 'registerForm'])->name('register-test.form');
+Route::post('/register-test', [ServiceController::class, 'register'])->name('register-test.store');
 /*
 |--------------------------------------------------------------------------
 | Authenticated Routes
@@ -77,7 +82,10 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile/password', [ParticipantController::class, 'updatePassword'])->name('profile.password');
 });
 
-
+Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/attendance/pdf/{schedule}', [AttendanceController::class, 'pdf'])
+        ->name('attendance.pdf');
+});
 
 /*
 |--------------------------------------------------------------------------

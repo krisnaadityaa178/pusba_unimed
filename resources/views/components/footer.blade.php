@@ -7,12 +7,12 @@
                 <div class="flex items-center mb-4">
                     <img src="{{ asset('images/logo-unimed.png') }}" alt="Logo" class="h-12 w-auto">
                     <div class="ml-3">
-                        <h3 class="text-lg font-semibold text-primary-400">Pusat Bahasa</h3>
+                        <h3 class="text-lg font-semibold text-primary-400">UPT Bahasa</h3>
                         <p class="text-xm font-semibold text-secondary-600">Universitas Negeri Medan</p>
-                    </div>
+                  </div>
                 </div>
                 <p class="text-sm text-neutral-600 mb-4">
-                    Unit Layanan Tes Kemampuan Bahasa Inggris, TOEFL, TOIC dan ITP
+                    Tes TOEFL ITP, IELTS, TOEIC, EnglsihScore dan Goethe-Zertifikat
                 </p>
                 
                 <!-- Social Media -->

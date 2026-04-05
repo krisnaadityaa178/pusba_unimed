@@ -143,128 +143,134 @@
                     </div>
 
                 {{-- Action Buttons --}}
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
-
-                    {{-- Step 1: Upload Dokumen --}}
-                    @if(!$registration->documents_uploaded)
-                        <a href="{{ route('participant.documents') }}"
-                            class="w-full h-14 flex items-center justify-center gap-2 bg-primary-600 text-white rounded-xl font-semibold hover:bg-primary-700 transition-all duration-200"
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
-                            </svg>
-                            Upload Dokumen
-                        </a>
-                    @else
-                        <div class="flex items-center justify-center px-4 py-3 bg-green-100 text-green-800 rounded-lg font-semibold">
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                            Dokumen Uploaded
-                        </div>
-                    @endif
-
-                    {{-- Step 2: Pilih Jadwal (hanya setelah dokumen diupload) --}}
-                    @if($registration->documents_uploaded && !$registration->schedule_selected)
-                        <a href="{{ route('participant.select-schedule') }}"
-                            class="w-full h-14 flex items-center justify-center gap-2 bg-primary-600 text-white rounded-xl font-semibold hover:bg-primary-700 transition-all duration-200"
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                            </svg>
-                            Pilih Jadwal Ujian
-                        </a>
-                    @elseif($registration->schedule_selected)
-                        <div class="flex items-center justify-center px-4 py-3 bg-green-100 text-green-800 rounded-lg font-semibold">
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                            Jadwal Dipilih
-                        </div>
-                    @else
-                        <div class="flex items-center justify-center px-4 py-3 bg-gray-100 text-gray-400 rounded-lg font-semibold cursor-not-allowed">
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                            </svg>
-                            Pilih Jadwal
-                        </div>
-                    @endif
-
-                    {{-- Step 3: Upload Payment (hanya setelah pilih jadwal) --}}
-                    @if($registration->canUploadPayment())
-                        <a href="{{ route('participant.payment') }}"
-                            class="w-full h-14 flex items-center justify-center gap-2 bg-primary-600 text-white rounded-xl font-semibold hover:bg-primary-700 transition-all duration-200"
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                            Upload Pembayaran
-                        </a>
-                    @elseif($registration->payment_confirmed)
-                        <div class="flex items-center justify-center px-4 py-3 bg-green-100 text-green-800 rounded-lg font-semibold">
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                            Pembayaran Terverifikasi
-                        </div>
-                    @elseif($registration->status === 'payment_submitted')
-                        <div class="flex items-center justify-center px-4 py-3 bg-yellow-100 text-yellow-800 rounded-lg font-semibold">
-                            <svg class="w-5 h-5 mr-2 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                            </svg>
-                            Menunggu Verifikasi
-                        </div>
-                    @else
-                        <div class="flex items-center justify-center px-4 py-3 bg-gray-100 text-gray-400 rounded-lg font-semibold cursor-not-allowed" title="Pilih jadwal terlebih dahulu">
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-                            </svg>
-                            Upload Pembayaran
-                        </div>
-                    @endif
-
-                    {{-- Step 4: Print Test Card --}}
-                    <div class="col-span-1 sm:col-span-2 xl:col-span-4">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                    @if($registration->canPrintCard())
-                        <a href="{{ route('participant.test-card') }}"
-                            class="w-full h-14 flex items-center justify-center gap-2 bg-primary-600 text-white rounded-xl font-semibold hover:bg-primary-700 transition-all duration-200"
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
-                            </svg>
-                            Cetak Kartu Ujian
-                        </a>
-                    @endif
-
-                    {{-- Testimonial --}}
-                    @if($registration->testimonial)
-                    {{-- Sudah mengisi --}}
-                    <div class="flex-1 flex items-center justify-center px-4 py-3 bg-green-100 text-green-700 rounded-lg font-medium cursor-default">
-                        <svg class="w-5 h-5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                        Testimoni Terkirim ✓
-                    </div>
-                @elseif($registration->isTestCompleted())
-                    {{-- Belum mengisi tapi sudah bisa isi --}}
-                    <a href="{{ route('participant.testimonial') }}"
-                        class="flex-1 flex items-center justify-center px-4 py-3 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition font-semibold">
-                        <svg class="w-5 h-5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
-                        </svg>
-                        Isi Testimoni
-                    </a>
-                @else
-                    {{-- Belum H+1 --}}
-                    <div class="flex-1 flex items-center justify-center px-4 py-3 bg-gray-100 text-gray-500 rounded-lg font-medium text-sm cursor-not-allowed"
-                        title="Tersedia mulai {{ $registration->testSchedule ? \Carbon\Carbon::parse($registration->testSchedule->test_date)->addDay()->format('d M Y') : '-' }}">
-                        <svg class="w-5 h-5 mr-2 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                        Testimoni ({{ $registration->testSchedule ? \Carbon\Carbon::parse($registration->testSchedule->test_date)->addDay()->format('d M') : 'pending' }})
-                    </div>
-                @endif
+                <div class="space-y-4 mt-6">
+    {{-- Row 1: Upload Dokumen & Pilih Jadwal --}}
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {{-- Step 1: Upload Dokumen --}}
+        @if(!$registration->documents_uploaded)
+            <a href="{{ route('participant.documents') }}"
+                class="flex items-center justify-center gap-3 px-6 py-4 bg-primary-600 text-white rounded-xl font-semibold hover:bg-primary-700 transition-all duration-200 shadow-md hover:shadow-lg">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                </svg>
+                <span>Upload Dokumen</span>
+            </a>
+        @else
+            <div class="flex items-center justify-center gap-3 px-6 py-4 bg-green-50 border-2 border-green-200 text-green-700 rounded-xl font-semibold">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span>Dokumen Uploaded</span>
             </div>
-                </div>
-                </div>
+        @endif
+
+        {{-- Step 2: Pilih Jadwal --}}
+        @if($registration->documents_uploaded && !$registration->schedule_selected)
+            <a href="{{ route('participant.select-schedule') }}"
+                class="flex items-center justify-center gap-3 px-6 py-4 bg-primary-600 text-white rounded-xl font-semibold hover:bg-primary-700 transition-all duration-200 shadow-md hover:shadow-lg">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+                <span>Pilih Jadwal Ujian</span>
+            </a>
+        @elseif($registration->schedule_selected)
+            <div class="flex items-center justify-center gap-3 px-6 py-4 bg-green-50 border-2 border-green-200 text-green-700 rounded-xl font-semibold">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span>Jadwal Dipilih</span>
+            </div>
+        @else
+            <div class="flex items-center justify-center gap-3 px-6 py-4 bg-gray-100 border-2 border-gray-200 text-gray-400 rounded-xl font-semibold cursor-not-allowed">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                </svg>
+                <span>Pilih Jadwal</span>
+            </div>
+        @endif
+    </div>
+
+    {{-- Row 2: Upload Payment & Cetak Kartu --}}
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {{-- Step 3: Upload Payment --}}
+        @if($registration->canUploadPayment())
+            <a href="{{ route('participant.payment') }}"
+                class="flex items-center justify-center gap-3 px-6 py-4 bg-primary-600 text-white rounded-xl font-semibold hover:bg-primary-700 transition-all duration-200 shadow-md hover:shadow-lg">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span>Upload Pembayaran</span>
+            </a>
+        @elseif($registration->payment_confirmed)
+            <div class="flex items-center justify-center gap-3 px-6 py-4 bg-green-50 border-2 border-green-200 text-green-700 rounded-xl font-semibold">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span>Pembayaran Terverifikasi</span>
+            </div>
+        @elseif($registration->status === 'payment_submitted')
+            <div class="flex items-center justify-center gap-3 px-6 py-4 bg-yellow-50 border-2 border-yellow-200 text-yellow-700 rounded-xl font-semibold">
+                <svg class="w-5 h-5 flex-shrink-0 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+                <span>Menunggu Verifikasi</span>
+            </div>
+        @else
+            <div class="flex items-center justify-center gap-3 px-6 py-4 bg-gray-100 border-2 border-gray-200 text-gray-400 rounded-xl font-semibold cursor-not-allowed">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                </svg>
+                <span>Upload Pembayaran</span>
+            </div>
+        @endif
+
+        {{-- Step 4: Print Test Card --}}
+        @if($registration->canPrintCard())
+            <a href="{{ route('participant.test-card') }}"
+                class="flex items-center justify-center gap-3 px-6 py-4 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition-all duration-200 shadow-md hover:shadow-lg">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                </svg>
+                <span>Cetak Kartu Ujian</span>
+            </a>
+        @else
+            <div class="flex items-center justify-center gap-3 px-6 py-4 bg-gray-100 border-2 border-gray-200 text-gray-400 rounded-xl font-semibold cursor-not-allowed">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                </svg>
+                <span>Cetak Kartu Ujian</span>
+            </div>
+        @endif
+    </div>
+
+    {{-- Row 3: Testimoni (Full Width) --}}
+    <div>
+        @if($registration->testimonial)
+            <div class="flex items-center justify-center gap-3 px-6 py-4 bg-green-50 border-2 border-green-200 text-green-700 rounded-xl font-semibold">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span>Testimoni Terkirim ✓</span>
+            </div>
+        @elseif($registration->isTestCompleted())
+            <a href="{{ route('participant.testimonial') }}"
+                class="flex items-center justify-center gap-3 px-6 py-4 bg-yellow-500 text-white rounded-xl font-semibold hover:bg-yellow-600 transition-all duration-200 shadow-md hover:shadow-lg">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+                </svg>
+                <span>Isi Testimoni</span>
+            </a>
+        @else
+            <div class="flex items-center justify-center gap-3 px-6 py-4 bg-gray-100 border-2 border-gray-200 text-gray-400 rounded-xl font-semibold cursor-not-allowed">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span>Testimoni (Tersedia {{ $registration->testSchedule ? \Carbon\Carbon::parse($registration->testSchedule->test_date)->addDay()->format('d M') : '-' }})</span>
+            </div>
+        @endif
+    </div>
+</div>
             </div>
         </div>
             @else

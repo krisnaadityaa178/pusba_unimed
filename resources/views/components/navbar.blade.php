@@ -6,7 +6,7 @@
             <a href="{{ route('home') }}" class="flex items-center space-x-3">
                 <img src="{{ asset('images/logo-unimed.png') }}" alt="Logo UNIMED" class="h-14 w-auto">
                 <div class="border-l border-gray-500 pl-3">
-                    <h1 class="text-lg font-semibold text-primary-600 leading-tight ml-3">Pusat Bahasa</h1>
+                    <h1 class="text-lg font-semibold text-primary-600 leading-tight ml-3">UPT Bahasa</h1>
                     <p class="text-sm font-semibold text-secondary-600 ml-3">UNIVERSITAS NEGERI MEDAN</p>
                 </div>
             </a>

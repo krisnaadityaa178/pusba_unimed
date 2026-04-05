@@ -130,15 +130,44 @@ class Payment extends Model
     }
 
     // Methods
-    public function verify(int $adminId, ?string $notes = null)
+    public function verify(int $adminId, ?string $notes = null): void
     {
-        $this->update([
-            'status'                => self::STATUS_VERIFIED,
-            'verified_at'           => now(),
-            'verified_by'           => $adminId,
-            'verification_notes'    => $notes,
-            'receipt_number'        =>'RCP-' . date('YmD') . '-' . str_pad($this->id, 4, '0', STR_PAD_LEFT),
-        ]);
+        \DB::beginTransaction();
+        
+        try {
+            // 1. Update payment status
+            $this->update([
+                'status'             => self::STATUS_VERIFIED,
+                'verified_at'        => now(),
+                'verified_by'        => $adminId,
+                'verification_notes' => $notes,
+                'receipt_number'     => 'RCP-' . date('Ymd') . '-' . str_pad($this->id, 4, '0', STR_PAD_LEFT),
+            ]);
+
+            // 2. PENTING: Update registration
+            $this->registration->update([
+                'status'            => \App\Models\Registration::STATUS_APPROVED,
+                'payment_confirmed' => true,
+                'approved_at'       => now(),
+                'approved_by'       => $adminId,
+            ]);
+
+            // 3. Generate test card
+            if (!$this->registration->testCard) {
+                $this->registration->testCard()->create([
+                    'card_number'  => 'TC-' . $this->registration->registration_number,
+                    'generated_at' => now(),
+                    'generated_by' => $adminId,
+                    'is_active'    => true,
+                ]);
+            }
+
+            \DB::commit();
+            
+        } catch (\Exception $e) {
+            \DB::rollBack();
+            throw $e;
+        }
     }
 
     public function reject(string $reason, int $adminId)

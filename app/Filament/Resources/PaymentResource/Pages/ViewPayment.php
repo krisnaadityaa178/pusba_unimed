@@ -20,83 +20,39 @@ class ViewPayment extends ViewRecord
             Actions\EditAction::make(),
 
             Actions\Action::make('verify')
-                ->label('Verify Payment')
-                ->icon('heroicon-o-check-circle')
-                ->color('success')
-                ->requiresConfirmation()
-                ->modalHeading('Verifikasi Pembayaran')
-                ->modalDescription('Setelah diverifikasi, kartu peserta akan otomatis digenerate.')
-                ->visible(fn ($record) => $record->status === \App\Models\Payment::STATUS_SUBMITTED)
-                ->form([
-                    \Filament\Forms\Components\Textarea::make('verification_notes')
-                        ->label('Catatan Verifikasi')
-                        ->rows(3),
-                ])
-                ->action(function ($record, array $data) {
-                    // 1. Verify payment
+            ->label('Verify Payment')
+            ->icon('heroicon-o-check-circle')
+            ->color('success')
+            ->requiresConfirmation()
+            ->modalHeading('Verifikasi Pembayaran')
+            ->modalDescription('Pembayaran akan diverifikasi, registrasi di-approve, dan kartu digenerate.')
+            ->visible(fn ($record) => $record->status === \App\Models\Payment::STATUS_SUBMITTED)
+            ->form([
+                \Filament\Forms\Components\Textarea::make('verification_notes')
+                    ->label('Catatan Verifikasi')
+                    ->rows(3),
+            ])
+            ->action(function ($record, array $data) {
+                try {
+                    // Panggil method verify yang sudah handle SEMUA
                     $record->verify(auth()->id(), $data['verification_notes'] ?? null);
 
-                    // 2. Update registration - INI KUNCINYA
-                    $registration = $record->registration;
-                    $registration->update([
-                        'status'            => \App\Models\Registration::STATUS_APPROVED,
-                        'payment_confirmed' => true,
-                        'approved_at'       => now(),
-                        'approved_by'       => auth()->id(),
-                    ]);
-
-                    // 3. Buat test card
-                    $testCard = $registration->testCard;
-                    if (!$testCard) {
-                        $testCard = $registration->testCard()->create([
-                            'card_number'  => 'TC-' . $registration->registration_number, // ← PAKAI - bukan _
-                            'generated_at' => now(),
-                            'generated_by' => auth()->id(),
-                            'is_active'    => true,
-                        ]);
-                    }
-
-                    // 4. Generate QR Code
-                    try {
-                        $qrContent = json_encode([
-                            'card'         => $testCard->card_number,
-                            'registration' => $registration->registration_number,
-                            'name'         => $registration->full_name,
-                            'service'      => $registration->service->name,
-                            'test_date'    => $registration->testSchedule?->test_date?->format('Y-m-d'),
-                        ]);
-
-                        $qrDirectory = storage_path('app/public/qrcodes');
-                        if (!file_exists($qrDirectory)) {
-                            mkdir($qrDirectory, 0755, true);
-                        }
-
-                        $qrFilename = 'qr-' . str_replace(['/', '\\', '_'], '-', $testCard->card_number) . '.png';
-                        $qrPath     = $qrDirectory . '/' . $qrFilename;
-
-                        // Coba SimpleSoftwareIO
-                        if (class_exists(\SimpleSoftwareIO\QrCode\Facades\QrCode::class)) {
-                            \SimpleSoftwareIO\QrCode\Facades\QrCode::format('png')
-                                ->size(200)
-                                ->generate($qrContent, $qrPath);
-                            $testCard->update(['qr_code' => 'qrcodes/' . $qrFilename]);
-                        } else {
-                            // Fallback: Google Chart API
-                            $qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' . urlencode($qrContent);
-                            $testCard->update(['qr_code' => $qrUrl]);
-                        }
-                    } catch (\Exception $e) {
-                        \Illuminate\Support\Facades\Log::warning('QR generate failed: ' . $e->getMessage());
-                    }
-
                     \Filament\Notifications\Notification::make()
-                        ->title('Pembayaran Terverifikasi!')
-                        ->body('Kartu peserta digenerate. Peserta sudah bisa mencetak kartu ujian.')
+                        ->title('✅ Pembayaran Terverifikasi!')
+                        ->body('Status registrasi: APPROVED. Kartu peserta sudah bisa dicetak.')
                         ->success()
                         ->send();
-                }),
+                        
+                } catch (\Exception $e) {
+                    \Filament\Notifications\Notification::make()
+                        ->title('❌ Error!')
+                        ->body('Gagal verifikasi: ' . $e->getMessage())
+                        ->danger()
+                        ->send();
+                }
+            }),
 
-            Actions\Action::make('reject')
+                Actions\Action::make('reject')
                 ->label('Reject Payment')
                 ->icon('heroicon-o-x-circle')
                 ->color('danger')
@@ -117,7 +73,8 @@ class ViewPayment extends ViewRecord
                         ->send();
                 }),
 
-            Actions\Action::make('print_receipt')
+
+                Actions\Action::make('print_receipt')
                 ->label('Print Receipt')
                 ->icon('heroicon-o-printer')
                 ->color('info')
@@ -161,7 +118,7 @@ class ViewPayment extends ViewRecord
                     ])
                     ->columns(2),
 
-                Section::make('Bank Details')
+                    Section::make('Bank Details')
                     ->schema([
                         TextEntry::make('bank_name')->label('Bank Name')->default('-'),
                         TextEntry::make('account_name')->label('Account Name')->default('-'),

@@ -4,32 +4,32 @@
     {{-- Hero Section --}}
     <section class="relative h-[600px] bg-gradient-to-r from-dark-900 via-dark-800 to-dark-900 overflow-hidden">
         {{-- Background Image with Overlay --}}
-        <div class="absolute inset-0 opacity-40">
+        <div class="absolute inset-0 opacity-75">
             <img src="{{ asset('images/background-hero2.jpg') }}" alt="Hero Background" class="w-full h-full object-cover">
         </div>
         
-        <div class="absolute inset-0 bg-gradient-to-r from-dark-900/90 via-dark-800/80 to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-dark-900/60 via-dark-800/40 to-transparent"></div>
 
         {{-- Content --}}
         <div class="relative container-custom h-full flex items-center">
             <div class="max-w-2xl"> 
-                <h1 class="text-5xl md:text-6xl font-bold text-white mb-6 leading-tight">
-                    Pusat Bahasa
+                <h1 class="text-5xl md:text-6xl font-bold text-white mb-6 leading-tight drop-shadow-lg">
+                    UPT Bahasa
                     <span class="text-secondary-600">UNIMED</span>
                 </h1>
-                <p class="text-xl text-neutral-100 mb-8">
+                <p class="text-xl text-white mb-8 drop-shadow-md">
                     Unit Layanan Tes Kemampuan Bahasa Inggris, TOEFL, TOIC dan ITP
                 </p>
                 
                 <div class="flex flex-wrap gap-4">
-                    <a href="{{ route('services.index') }}" class="bg-secondary-600 text-neutral-100 hover:bg-secondary-700 active:bg-secondary-800 shadow-md hover:shadow-lg rounded-lg px-6 py-3 transition-all duration-200 inline-flex items-center justify-center gap-2">
+                    <a href="{{ route('services.index') }}" class="bg-secondary-600 text-neutral-100 hover:bg-secondary-700 active:bg-secondary-800 shadow-md hover:shadow-lg rounded-lg px-8 py-4 transition-all duration-200 inline-flex items-center justify-center gap-2">
                         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
                         </svg>
                         Our Services
                     </a>
                     
-                    <a href="{{ route('about') }}" class="bg-neutral-100 text-neutral-800 hover:bg-neutral-200 active:bg-neutral-300 shadow-md hover:shadow-lg rounded-lg px-6 py-3 transition-all duration-200 inline-flex items-center justify-center gap-2">
+                    <a href="{{ route('about') }}" class="bg-neutral-100 text-neutral-800 hover:bg-neutral-200 active:bg-neutral-300 shadow-md hover:shadow-lg rounded-lg px-8 py-4 transition-all duration-200 inline-flex items-center justify-center gap-2">
                         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>
@@ -39,25 +39,25 @@
 
                 {{-- Quick Stats --}}
                 <div class="grid grid-cols-3 gap-6 mt-12">
-                    <div class="text-center">
-                        <div class="text-3xl font-bold text-neutral-100">{{ number_format($stats['total_tests']) }}+</div>
-                        <div class="text-sm text-gray-300 mt-1">Tests Completed</div>
+                    <div class="text-center backdrop-blur-sm bg-white/10 rounded-lg p-4">
+                        <div class="text-3xl font-bold text-white">{{ number_format($stats['total_tests']) }}+</div>
+                        <div class="text-sm text-gray-200 mt-1">Tests Completed</div>
                     </div>
-                    <div class="text-center">
-                        <div class="text-3xl font-bold text-neutral-100">{{ $stats['active_services'] }}</div>
-                        <div class="text-sm text-gray-300 mt-1">Services Available</div>
+                    <div class="text-center backdrop-blur-sm bg-white/10 rounded-lg p-4">
+                        <div class="text-3xl font-bold text-white">{{ $stats['active_services'] }}</div>
+                        <div class="text-sm text-gray-200 mt-1">Services Available</div>
                     </div>
-                    <div class="text-center">
-                        <div class="text-3xl font-bold text-neutral-100">{{ number_format($stats['satisfied_clients']) }}+</div>
-                        <div class="text-sm text-gray-300 mt-1">Satisfied Clients</div>
+                    <div class="text-center backdrop-blur-sm bg-white/10 rounded-lg p-4">
+                        <div class="text-3xl font-bold text-white">{{ number_format($stats['satisfied_clients']) }}+</div>
+                        <div class="text-sm text-gray-200 mt-1">Satisfied Clients</div>
                     </div>
                 </div>
             </div>
         </div>
 
         {{-- Scroll Down Indicator --}}
-        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
-            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce z-10">
+            <svg class="w-6 h-6 text-white drop-shadow-lg" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
             </svg>
         </div>
@@ -68,7 +68,7 @@
         <div class="container-custom">
             <div class="text-center mb-12">
                 <h2 class="section-title">
-                    <span class="text-neutral-600">Layanan Pusat Bahasa</span>
+                    <span class="text-neutral-600">Layanan UPT Bahasa</span>
                 </h2>
                 <p class="section-subtitle max-w-2xl mx-auto">
                     Kami menyediakan berbagai layanan tes kemampuan bahasa profesional untuk memenuhi kebutuhan Anda
@@ -162,13 +162,22 @@
                                             <div class="text-gray-600">{{ $schedule->location }}</div>
                                         </td>
                                         <td class="px-6 py-4 text-center">
-                                            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium {{ $schedule->availableSlots() > 10 ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800' }}">
-                                                {{ $schedule->availableSlots() }} / {{ $schedule->quota }}
-                                            </span>
+                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium 
+                                            {{ $schedule->isFull() ? 'bg-red-100 text-red-800' : ($schedule->registered > ($schedule->quota * 0.7) ? 'bg-yellow-100 text-yellow-800' : 'bg-green-100 text-green-800') }}">
+                                            {{ $schedule->registered }} / {{ $schedule->quota }}
+                                        </span>
+                                            <div class="text-xs text-gray-500 mt-1">
+                                                @if($schedule->isFull())
+                                                    Penuh
+                                                @else
+                                                    {{ $schedule->availableSlots() }} slot tersisa
+                                                @endif
+                                            </div>
                                         </td>
                                         <td class="px-6 py-4 text-center">
                                             @if($schedule->availableSlots() > 0)
-                                                <a href="{{ route('register-test.form', $schedule->service->slug) }}" class="inline-flex items-center px-4 py-2 bg-secondary-600 text-white text-sm font-semibold rounded-lg hover:bg-secondary-700 transition">
+                                                <a href="{{ route('register-test.form', $schedule->service->slug) }}" 
+                                                class="inline-flex items-center px-4 py-2 bg-secondary-600 text-white text-sm font-semibold rounded-lg hover:bg-secondary-700 transition">
                                                     Register
                                                 </a>
                                             @else
